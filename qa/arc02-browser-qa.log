@@ -1,0 +1,30 @@
+﻿PASS  review-demo-mode — 本机内容服务 · 非生产后台
+PASS  simulation-warning-visible — the UI labels the persona switch as an unauthenticated simulation
+PASS  role-selector-labelled
+PASS  demo-page-loaded — content/wiki/editor-demo.md
+PASS  review-capability-labelled
+PASS  external-publish-disabled
+PASS  save-keeps-formal-revision
+PASS  draft-starts-unsubmitted
+PASS  draft-persists-after-reload
+PASS  review-demo-visible-after-reload
+PASS  submit-freezes-exact-revision
+PASS  submit-does-not-advance-formal-content
+PASS  reviewer-persona-is-simulated
+PASS  return-persists-reason
+PASS  edit-invalidates-returned-review
+PASS  resubmit-uses-new-revision
+PASS  approve-dialog-discloses-simulation
+PASS  approval-persists-exact-revision
+PASS  approved-version-commits-locally
+PASS  publish-still-not-website-deploy
+PASS  review-event-trail-persists
+PASS  approved-version-survives-real-reload
+PASS  approved-status-survives-reload
+PASS  desktop-no-horizontal-overflow
+PASS  narrow-no-horizontal-overflow
+PASS  no-page-or-console-errors
+PASS  no-failed-requests
+PASS  no-http-errors-except-favicon-404 — []
+
+28/28 passed

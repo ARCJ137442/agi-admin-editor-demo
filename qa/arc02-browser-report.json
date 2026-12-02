@@ -1,0 +1,155 @@
+﻿{
+  "schema": "admin-editor-local-review-browser-qa/v1",
+  "base_url": "http://127.0.0.1:18789",
+  "browser": "Chrome 159.0.8154.6",
+  "review_mode": "local persona simulation; unauthenticated",
+  "generated_at": "2026-12-02T15:30:57.338Z",
+  "diagnostics": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "failedResponses": []
+  },
+  "results": [
+    {
+      "name": "review-demo-mode",
+      "status": "PASS",
+      "detail": "本机内容服务 · 非生产后台"
+    },
+    {
+      "name": "simulation-warning-visible",
+      "status": "PASS",
+      "detail": "the UI labels the persona switch as an unauthenticated simulation"
+    },
+    {
+      "name": "role-selector-labelled",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "demo-page-loaded",
+      "status": "PASS",
+      "detail": "content/wiki/editor-demo.md"
+    },
+    {
+      "name": "review-capability-labelled",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "external-publish-disabled",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "save-keeps-formal-revision",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "draft-starts-unsubmitted",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "draft-persists-after-reload",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "review-demo-visible-after-reload",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "submit-freezes-exact-revision",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "submit-does-not-advance-formal-content",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "reviewer-persona-is-simulated",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "return-persists-reason",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "edit-invalidates-returned-review",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "resubmit-uses-new-revision",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "approve-dialog-discloses-simulation",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "approval-persists-exact-revision",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "approved-version-commits-locally",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "publish-still-not-website-deploy",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "review-event-trail-persists",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "approved-version-survives-real-reload",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "approved-status-survives-reload",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "desktop-no-horizontal-overflow",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "narrow-no-horizontal-overflow",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "no-page-or-console-errors",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "no-failed-requests",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "no-http-errors-except-favicon-404",
+      "status": "PASS",
+      "detail": "[]"
+    }
+  ]
+}
