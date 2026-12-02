@@ -15,7 +15,7 @@
 </style></head><body data-demo="true">
 <a class="skip" href="#editor">跳到正文编辑</a>
 <header class="top"><a class="brand" href="#">AGI <span>Wiki</span></a><div class="workspace-title">内容工作台 <small>原型 0.1</small></div><span id="mode" class="mode">正在连接</span><button id="help" class="quiet" aria-label="查看使用说明">?</button></header>
-<div id="demo-banner" class="demo-banner" hidden>交互演示 · 修改只保留在当前页面，刷新会重置，不影响官网。</div>
+<div id="demo-banner" class="demo-banner" hidden></div>
 <div class="layout"><aside class="sidebar" aria-label="选择要编辑的内容"><h2>内容</h2><label class="search-label" for="search">查找页面</label><input id="search" type="search" placeholder="搜索标题" autocomplete="off"><nav id="pages" aria-label="页面列表"></nav><div class="sidebar-bottom"><button id="sync" class="quiet">对外同步状态</button></div></aside>
 <main><section class="document-head"><div><div class="breadcrumbs">官网内容 <span aria-hidden="true">/</span> 管理员编辑</div><h1 id="title">选择一个页面</h1><p id="state" class="state">载入内容后即可开始。</p></div><div class="actions"><button id="save" disabled>保存草稿</button><button id="publish" class="primary" disabled>确认正式版本…</button></div></section>
 <section id="review-simulation" class="review-simulation" aria-labelledby="review-heading" hidden><div class="review-heading"><div><h2 id="review-heading">审核流程演示</h2><p>本机单用户流程模拟 · 角色选择不做身份认证或权限保护</p></div><label for="review-role">当前模拟角色<select id="review-role"><option value="editor">编辑者（模拟）</option><option value="reviewer">审核者（模拟）</option></select></label></div><div class="review-actions"><p id="review-status" role="status" aria-live="polite">先保存草稿。</p><button id="review-submit" disabled>提交审核</button><button id="review-approve" class="primary" hidden disabled>批准此修订</button><button id="review-return" hidden disabled>退回修改…</button></div><ol id="review-events" class="review-events" aria-label="本机模拟审核记录"></ol></section>
@@ -250,7 +250,7 @@
   let dialogAction = null;
   const dialogForm = $('dialog').querySelector('form');
 
-  $('demo-banner').hidden = !demo;
+  $('demo-banner').hidden = true;
   $('mode').textContent = demo ? '离线交互演示' : '本机内容服务 · 非生产后台';
 
   function notice(text, error = false) {
