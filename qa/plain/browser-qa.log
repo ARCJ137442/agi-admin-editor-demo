@@ -1,0 +1,29 @@
+﻿PASS    page-load — mode="本机内容服务 · 非生产后台"
+PASS    select-page — 1 page(s) listed
+PASS    page-title — Obsidian指南 · 正文说明
+PASS    edit-text — state="有未保存修改"
+PASS    save-draft — 草稿已保存到本机内容服务，未成为正式版本，也未对外同步。
+PASS    draft-persists-reload — draft readable after reload
+PASS    draft-not-published — reload shows draft text (draft layer), not a new published version
+PASS    diff-view — +1 / -1 rows
+PASS    plain-text-preview — preview renders text nodes only
+PASS    preview-matches-editor
+PASS    publish-dialog-warns — dialog states website publish is not connected
+PASS    publish-local-version — 正式内容版本已保存；网站尚未更新，对外同步尚未执行。
+PASS    publish-changed-revision — 00c6882e -> cd848b7e
+PASS    publish-not-website — server still reports websitePublish=false, remoteSync=false
+PASS    history-list — 2 versions listed
+PASS    stale-draft-rejected — saveDraft with superseded base -> HTTP 409 VERSION_CONFLICT (base=00c6882e head=cd848b7e)
+PASS    conflict-retains-input — second tab kept its own text after the refusal
+PASS    sync-disabled-truthful — 尚未启用。原型未配置公开托管同步；保存草稿、发布本地版本均不会推送。
+PASS    unsaved-guard-beforeunload — beforeunload defaultPrevented=true
+PASS    ctrl-s-asks-on-stale-draft — dialog: "以当前正式版本重新保存草稿？"
+PASS    ime-no-save-during-composition — draft revision unchanged during composition (b95b7dca -> b95b7dca)
+PASS    save-disabled-when-clean — draft status=draft stale=false saveDisabled=true
+PASS    no-horizontal-overflow — scrollWidth=1440 clientWidth=1440
+PASS    narrow-no-horizontal-overflow — scrollWidth=390 clientWidth=390
+PASS    no-console-errors — no script console errors
+PASS    favicon-waived — favicon served
+PASS    no-failed-requests — no failed requests
+
+27/27 passed

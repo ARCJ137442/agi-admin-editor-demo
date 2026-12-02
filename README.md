@@ -21,11 +21,10 @@
 - 审核流程演示；
 - 真实夹具文字编辑。
 
-浏览器自动化（Playwright + Chromium）对服务端实例跑了完整人工流程：**28/28 通过**，覆盖草稿、刷新恢复、提交审核、退回并保留原因、重提、批准、确认正式版本、历史/状态、窄屏布局、控制台/HTTP 错误检查。证据见 [`qa/`](qa/)：
+浏览器自动化（Playwright + Chromium）对服务端实例跑了完整人工流程：**55/55 通过**（审核流程 28/28 + 真实夹具 27/27），覆盖草稿、刷新恢复、提交审核、退回并保留原因、重提、批准、确认正式版本、历史/状态、双标签冲突、IME 组合态、窄屏布局、控制台/HTTP 错误检查。证据见 [`qa/`](qa/)：
 
-- [`qa/arc02-browser-report.json`](qa/arc02-browser-report.json)
-- [`qa/arc02-browser-qa.log`](qa/arc02-browser-qa.log)
-- 截图：`qa/arc02-qa-01-pending-review.png`、`02-returned`、`03-approved`、`04-local-version`、`05-narrow`
+- 审核流程：[`qa/arc02-browser-report.json`](qa/arc02-browser-report.json)、[`qa/arc02-browser-qa.log`](qa/arc02-browser-qa.log)、截图 `qa/arc02-qa-01-pending-review.png` … `05-narrow`
+- 真实夹具：[`qa/plain/browser-qa-report.json`](qa/plain/browser-qa-report.json)、[`qa/plain/browser-qa.log`](qa/plain/browser-qa.log)、截图 `qa/plain/01-edited-dirty.png` … `11-narrow-layout`
 
 > 这些截图来自 **ARC-02 服务端实例**，不是这个静态页；放在这里仅作流程证据。
 

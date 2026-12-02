@@ -1,0 +1,144 @@
+﻿{
+  "schema": "admin-editor-browser-qa/v1",
+  "base_url": "http://127.0.0.1:18790",
+  "browser": "Google Chrome (installed channel), Playwright 1.59.1",
+  "viewport": "1440x900 desktop, 390x844 narrow",
+  "generated_at": "2026-12-02T15:34:18.562Z",
+  "results": [
+    {
+      "name": "page-load",
+      "status": "PASS",
+      "detail": "mode=\"本机内容服务 · 非生产后台\""
+    },
+    {
+      "name": "select-page",
+      "status": "PASS",
+      "detail": "1 page(s) listed"
+    },
+    {
+      "name": "page-title",
+      "status": "PASS",
+      "detail": "Obsidian指南 · 正文说明"
+    },
+    {
+      "name": "edit-text",
+      "status": "PASS",
+      "detail": "state=\"有未保存修改\""
+    },
+    {
+      "name": "save-draft",
+      "status": "PASS",
+      "detail": "草稿已保存到本机内容服务，未成为正式版本，也未对外同步。"
+    },
+    {
+      "name": "draft-persists-reload",
+      "status": "PASS",
+      "detail": "draft readable after reload"
+    },
+    {
+      "name": "draft-not-published",
+      "status": "PASS",
+      "detail": "reload shows draft text (draft layer), not a new published version"
+    },
+    {
+      "name": "diff-view",
+      "status": "PASS",
+      "detail": "+1 / -1 rows"
+    },
+    {
+      "name": "plain-text-preview",
+      "status": "PASS",
+      "detail": "preview renders text nodes only"
+    },
+    {
+      "name": "preview-matches-editor",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "publish-dialog-warns",
+      "status": "PASS",
+      "detail": "dialog states website publish is not connected"
+    },
+    {
+      "name": "publish-local-version",
+      "status": "PASS",
+      "detail": "正式内容版本已保存；网站尚未更新，对外同步尚未执行。"
+    },
+    {
+      "name": "publish-changed-revision",
+      "status": "PASS",
+      "detail": "00c6882e -> cd848b7e"
+    },
+    {
+      "name": "publish-not-website",
+      "status": "PASS",
+      "detail": "server still reports websitePublish=false, remoteSync=false"
+    },
+    {
+      "name": "history-list",
+      "status": "PASS",
+      "detail": "2 versions listed"
+    },
+    {
+      "name": "stale-draft-rejected",
+      "status": "PASS",
+      "detail": "saveDraft with superseded base -> HTTP 409 VERSION_CONFLICT (base=00c6882e head=cd848b7e)"
+    },
+    {
+      "name": "conflict-retains-input",
+      "status": "PASS",
+      "detail": "second tab kept its own text after the refusal"
+    },
+    {
+      "name": "sync-disabled-truthful",
+      "status": "PASS",
+      "detail": "尚未启用。原型未配置公开托管同步；保存草稿、发布本地版本均不会推送。"
+    },
+    {
+      "name": "unsaved-guard-beforeunload",
+      "status": "PASS",
+      "detail": "beforeunload defaultPrevented=true"
+    },
+    {
+      "name": "ctrl-s-asks-on-stale-draft",
+      "status": "PASS",
+      "detail": "dialog: \"以当前正式版本重新保存草稿？\""
+    },
+    {
+      "name": "ime-no-save-during-composition",
+      "status": "PASS",
+      "detail": "draft revision unchanged during composition (b95b7dca -> b95b7dca)"
+    },
+    {
+      "name": "save-disabled-when-clean",
+      "status": "PASS",
+      "detail": "draft status=draft stale=false saveDisabled=true"
+    },
+    {
+      "name": "no-horizontal-overflow",
+      "status": "PASS",
+      "detail": "scrollWidth=1440 clientWidth=1440"
+    },
+    {
+      "name": "narrow-no-horizontal-overflow",
+      "status": "PASS",
+      "detail": "scrollWidth=390 clientWidth=390"
+    },
+    {
+      "name": "no-console-errors",
+      "status": "PASS",
+      "detail": "no script console errors"
+    },
+    {
+      "name": "favicon-waived",
+      "status": "PASS",
+      "detail": "favicon served"
+    },
+    {
+      "name": "no-failed-requests",
+      "status": "PASS",
+      "detail": "no failed requests"
+    }
+  ]
+}
