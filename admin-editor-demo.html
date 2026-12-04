@@ -890,8 +890,16 @@
   const LOCAL_KEY = 'agi-admin-editor:autosave';
   const dialogForm = $('dialog').querySelector('form');
 
-  $('demo-banner').hidden = !demo;
+  $('demo-banner').hidden = true;
   $('mode').textContent = demo ? '离线交互演示' : '本机内容服务 · 非生产后台';
+
+  // Progressive disclosure: show the demo banner only on the first actual feature use.
+  let demoNoticeShown = false;
+  function revealDemoDisclosure() {
+    if (!demo || demoNoticeShown) return;
+    demoNoticeShown = true;
+    $('demo-banner').hidden = false;
+  }
 
   function notice(text, error = false) {
     $('notice').textContent = text;
@@ -1212,6 +1220,7 @@
   async function save() {
     const stale = session.page?.draft?.stale === true;
     if ((!session.dirty && !stale) || !session.page || readOnly || session.reconcileRequired || composing) return;
+    revealDemoDisclosure();
     const write = () => run(async () => {
       await session.save();
       $('conflict').hidden = true;
@@ -1245,6 +1254,7 @@
 
   $('review-submit').onclick = () => {
     if (!reviewWorkflow || reviewRole !== 'editor' || !session.page || operation || session.reconcileRequired || composing) return;
+    revealDemoDisclosure();
     clearTimeout(autosaveTimer);
     run(async () => {
       // Persist the latest text first; otherwise a fresh edit would keep submit disabled.
@@ -1331,6 +1341,7 @@
 
   $('publish').onclick = () => {
     if (readOnly || session.reconcileRequired || composing) return;
+    revealDemoDisclosure();
     showDialog('确认成为正式版本？',
       demo ? '这只会更新演示内的正式内容，不会修改任何网站。'
         : '这会把已保存草稿写入服务器内容仓库的正式版本。本原型尚未连接网站构建和上线流程，也不会同步到公开托管平台。',
@@ -1365,6 +1376,7 @@
     '载入最新版', () => load(session.page.id));
 
   $('sync').onclick = () => run(async () => {
+    revealDemoDisclosure();
     const data = await adapter.action('syncStatus');
     showDialog('对外同步', data.state === 'disabled'
       ? '尚未启用。' + (data.reason || '')
