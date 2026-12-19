@@ -44,3 +44,11 @@
 ## 本地打开
 
 直接打开 `index.html`（外层有静态演示说明 + iframe），或单独打开 `admin-editor-demo.html`。
+
+## v2 修复预发布（2026-12-19）
+
+- [打开 v2 静态界面预览](previews/admin-editor-v2-5b0a14f.html)；[制品清单与 SHA-256](previews/admin-editor-v2-5b0a14f.manifest.txt)。
+- 对应源码：`exomind-team/agi-society-cn@5b0a14f08fbd469ed63c28216a3e431b8919f66c`。
+- 该页由最新源码的 `build:demo` 生成，用于人工检查草稿、冲突提示、历史恢复后的阻断和重保存引导。它没有服务端持久化或真实审核。
+- 服务端两模式的自动化与 ego 浏览器实测记录保存在运维工作区 ARC-02 验收证据；此静态 Pages 不能代替这些服务端测试，也不是正式官网。
+- 此预发布路径单独存在；旧的根目录演示保持不变。

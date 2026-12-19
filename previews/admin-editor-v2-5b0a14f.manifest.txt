@@ -1,0 +1,7 @@
+﻿source_commit=5b0a14f08fbd469ed63c28216a3e431b8919f66c
+artifact=previews/admin-editor-v2-5b0a14f.html
+sha256=f6bddad2ddacb48930044bbdfab87f627008f88aaf7ad80591f60fea62ace392
+kind=static-memory-only-preview
+production_publish=false
+real_review=false
+server_persistence=false
