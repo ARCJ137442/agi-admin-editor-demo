@@ -52,3 +52,4 @@
 - 该页由最新源码的 `build:demo` 生成，用于人工检查草稿、冲突提示、历史恢复后的阻断和重保存引导。它没有服务端持久化或真实审核。
 - 服务端两模式的自动化与 ego 浏览器实测记录保存在运维工作区 ARC-02 验收证据；此静态 Pages 不能代替这些服务端测试，也不是正式官网。
 - 此预发布路径单独存在；旧的根目录演示保持不变。
+- 最新修复候选：[v2.1 静态预览](previews/admin-editor-v2-70c3a0e.html)；[制品清单与 SHA-256](previews/admin-editor-v2-70c3a0e.manifest.txt)。对应源码 `exomind-team/agi-society-cn@70c3a0e895cb9334f2876acb5dda2855725a25a5`。该候选已通过 `114/114` 本地测试；DeepSeek 独立复审因额度不足尚未给出结论，所以仍不代表正式发布。
