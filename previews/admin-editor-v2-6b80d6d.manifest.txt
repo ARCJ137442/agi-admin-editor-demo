@@ -1,0 +1,7 @@
+﻿source_commit=6b80d6d962eac37674fdf401889c20459cc73c81
+artifact=previews/admin-editor-v2-6b80d6d.html
+sha256=840845714d0928ebf53478070076e40462460c0e60d81872111eb578c07d0c31
+kind=static-memory-only-preview
+production_publish=false
+deepseek_review=blocked_insufficient_balance
+server_persistence=false
