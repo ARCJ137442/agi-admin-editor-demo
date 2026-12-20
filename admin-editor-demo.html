@@ -59,13 +59,13 @@
 <main><section class="document-head"><div><div class="breadcrumbs">官网内容 <span aria-hidden="true">/</span> 管理员编辑</div><h1 id="title">选择一个页面</h1><p id="state" class="state">载入内容后即可开始。</p></div><div class="actions"><button id="save" disabled>保存草稿</button><button id="publish" class="primary" disabled>确认正式版本…</button></div></section>
 <section id="review-simulation" class="review-simulation" aria-labelledby="review-heading" hidden><div class="review-heading"><div><h2 id="review-heading">审核流程演示</h2><p>本机单用户流程模拟 · 角色选择不做身份认证或权限保护</p></div><label for="review-role">当前模拟角色<select id="review-role"><option value="editor">编辑者（模拟）</option><option value="reviewer">审核者（模拟）</option></select></label></div><div class="review-actions"><p id="review-status" role="status" aria-live="polite">先保存草稿。</p><button id="review-submit" disabled>提交审核</button><button id="review-approve" class="primary" hidden disabled>批准此修订</button><button id="review-return" hidden disabled>退回修改…</button></div><div id="review-message-box" class="review-message" hidden><label for="review-message">提交说明（可选，支持 Markdown）</label><textarea id="review-message" rows="3" maxlength="2000" placeholder="说明改了什么、为什么改、来源是什么"></textarea><p class="review-message-hint">这段说明只给审核者看，不写入正式正文。</p></div><div id="review-message-view" class="review-message-view" hidden aria-label="待审提交说明"></div><ol id="review-events" class="review-events" aria-label="本机模拟审核记录"></ol></section>
 <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-<section id="conflict" class="conflict" role="alert" hidden><strong>请先核对服务器状态</strong><p>你的输入仍在编辑框中。先下载当前文字，再查看服务器最新版；比较后重新编辑和保存。</p><button id="download-local">下载当前文字</button><button id="reload">查看最新版…</button></section>
+<section id="conflict" class="conflict" role="alert" hidden><strong>请先核对服务器状态</strong><p id="conflict-help">请先保留输入并查看服务器最新版。</p><button id="download-local">下载当前文字</button><button id="reload">查看最新版…</button></section>
 <div class="viewbar" role="group" aria-label="内容视图"><button data-view="edit" aria-pressed="true">编辑正文</button><button data-view="changes" aria-pressed="false">查看变化 <span id="change-count"></span></button><button data-view="preview" aria-pressed="false">阅读预览</button><button id="history" class="history">历史版本</button></div>
 <section id="edit-panel"><label for="editor" class="sr-only">正文文字</label><textarea id="editor" placeholder="从左侧选择页面，开始编辑。" spellcheck="false" disabled></textarea><footer class="editor-foot"><span id="counts">0 字</span><span id="autosave-state" class="autosave-state" role="status" aria-live="polite"></span><span>Ctrl / ⌘ + S 保存草稿</span></footer><details class="format-help"><summary>Markdown 与来源</summary><p>可直接编辑标题、段落、列表、引用、代码块、链接、强调与水平分割线（---）。原始 HTML、Vue 模板、import/export 与页面顶部 frontmatter 需由维护者处理。阅读预览是安全子集渲染，不执行页面代码，也不等同于网站最终布局。</p></details></section>
 <section id="changes-panel" hidden aria-label="修改前后对照"><p class="panel-caption">与正式内容比较。Git 风格行级差异，显示上下文行；<code>@@ -旧行,行数 +新行,行数 @@</code> 为差异块头。</p><div id="diff" class="diff"></div></section>
 <section id="preview-panel" hidden><p class="panel-caption">当前编辑内容的 Markdown 安全预览 · 未发布；不执行 HTML、脚本或 Vue 组件，也不代表网站最终布局。</p><article id="preview" class="reading"></article></section>
 </main></div>
-<dialog id="dialog"><form method="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button value="cancel" aria-label="关闭">×</button></div><div id="dialog-body"></div><div class="dialog-actions"><button value="cancel">返回</button><button id="dialog-confirm" value="confirm" class="primary" hidden>确认</button></div></form></dialog>
+<dialog id="dialog"><form method="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button value="cancel" formnovalidate aria-label="关闭">×</button></div><div id="dialog-body"></div><div class="dialog-actions"><button value="cancel" formnovalidate>返回</button><button id="dialog-confirm" value="confirm" class="primary" hidden>确认</button></div></form></dialog>
 <script>
 (function (root, factory) {
   const api = factory();
@@ -175,11 +175,21 @@
     return rows;
   }
 
-  function createHttpAdapter(fetcher = fetch) {
+  // Resolve an API path to an absolute URL that never inherits credentials.
+  // When a page is opened as https://user:pass@host/path/, relative fetch URLs
+  // resolve against a base that contains credentials and fetch() throws.
+  function apiUrl(path, loc = globalThis.location) {
+    if (!loc || typeof loc.origin !== 'string' || !loc.origin || loc.origin === 'null') return path;
+    const name = String(path).replace(/^\.?\//, '');
+    const dir = loc.pathname.endsWith('/') ? loc.pathname : loc.pathname.replace(/[^/]*$/, '');
+    return `${loc.origin}${dir}${name}`;
+  }
+
+  function createHttpAdapter(fetcher = fetch, loc = globalThis.location) {
     return {
-      async list() { return request('/api/pages'); },
+      async list() { return request(apiUrl('api/pages', loc)); },
       async action(action, args = {}) {
-        return request('/api/action', {
+        return request(apiUrl('api/action', loc), {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({action, ...args})
@@ -281,6 +291,13 @@
       this.mutationOutcomeUnknown = false;
     }
     get dirty() { return this.text !== this.savedText; }
+    get draftRelation() {
+      const draft = this.page?.draft;
+      if (!draft) return 'none';
+      if (draft.content === this.page.content) return 'matching';
+      if (draft.stale || draft.baseRevision !== this.page.revision) return 'stale';
+      return 'current';
+    }
     assertWritable() {
       if (this.reconcileRequired) throw Object.assign(new Error('请先载入最新版确认写入结果，不要重复提交。'), {code: 'RECONCILE_REQUIRED'});
     }
@@ -306,6 +323,7 @@
           expectedDraftRevision: this.page.draft?.draftRevision ?? null
         });
       } catch (error) {
+        if (gen !== this.generation) return false;
         if (!error.status || error.status >= 500) {
           this.reconcileRequired = true;
           this.mutationOutcomeUnknown = true;
@@ -321,6 +339,8 @@
       this.assertWritable();
       if (this.dirty) throw Error('请先保存当前修改，再发布。');
       if (!this.page?.draft) throw Error('没有待发布草稿');
+      if (this.draftRelation === 'matching') throw Object.assign(new Error('草稿与正式内容相同，无需重复确认。'), {code: 'NO_CHANGES'});
+      if (this.draftRelation === 'stale') throw Object.assign(new Error('草稿基于旧正式版本，请查看变化后保存新修订。'), {code: 'STALE_DRAFT'});
       return this.adapter.action('publish', {
         id: this.page.id, expectedRevision: this.page.revision,
         expectedDraftRevision: this.page.draft.draftRevision
@@ -333,6 +353,7 @@
       try {
         result = await mutation();
       } catch (error) {
+        if (error.code === 'STALE_DRAFT' || error.code === 'NO_CHANGES') throw error;
         if (!error.status || error.status >= 500) {
           this.reconcileRequired = true;
           this.mutationOutcomeUnknown = true;
@@ -350,7 +371,7 @@
       }
     }
   }
-  return {changedLines, lineDiff, diffStats, createHttpAdapter, createDemoAdapter, Session};
+  return {changedLines, lineDiff, diffStats, apiUrl, createHttpAdapter, createDemoAdapter, Session};
 });
 
 </script><script>
@@ -372,6 +393,8 @@
   const RELATIVE = /^(?:[/#]|\.{1,2}\/)/;
 
   function isSafeHref(href) {
+    // Browsers discard ASCII tabs and newlines while parsing a URL.
+    if (/[\x00-\x1f\x7f]/.test(href)) return false;
     const value = String(href || '').trim();
     if (!value) return false;
     if (ALLOWED_SCHEME.test(value)) return true;
@@ -433,7 +456,7 @@
       const line = lines[i];
       if (isBlank(line)) { i++; continue; }
 
-      const fence = /^\s*(```|~~~)\s*([\w+-]*)\s*$/.exec(line);
+      const fence = /^\s*(```|~~~)\s*([\w+-]*)/.exec(line);
       if (fence) {
         const marker = fence[1];
         const lang = fence[2] || '';
@@ -531,20 +554,15 @@
   let dialogAction = null;
   let autosaveTimer = null;
   let autosaveState = 'idle';
+  let conflictRequiresReload = false;
+  let conflictCopy = null;
   const AUTOSAVE_DELAY_MS = 1200;
-  const LOCAL_KEY = 'agi-admin-editor:autosave';
+  const draftKey = id => `agi-admin-editor:autosave:${location.pathname.replace(/[^/]*$/, '')}:${id}`;
   const dialogForm = $('dialog').querySelector('form');
 
-  $('demo-banner').hidden = true;
+  $('demo-banner').hidden = !demo;
+  $('conflict').hidden = true;
   $('mode').textContent = demo ? '离线交互演示' : '本机内容服务 · 非生产后台';
-
-  // Progressive disclosure: show the demo banner only on the first actual feature use.
-  let demoNoticeShown = false;
-  function revealDemoDisclosure() {
-    if (!demo || demoNoticeShown) return;
-    demoNoticeShown = true;
-    $('demo-banner').hidden = false;
-  }
 
   function notice(text, error = false) {
     $('notice').textContent = text;
@@ -552,13 +570,83 @@
     $('notice').hidden = !text;
   }
 
+  function readLocalDraft(id) {
+    if (demo || readOnly) return null;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(draftKey(id)));
+      if (saved?.id === id && typeof saved.text === 'string') return saved;
+    } catch { /* storage may be unavailable */ }
+    return null;
+  }
+
+  function saveLocalDraft() {
+    if (demo || readOnly || !session.page || conflictCopy !== null) return;
+    const {id, revision, draft} = session.page;
+    try {
+      sessionStorage.setItem(draftKey(id), JSON.stringify({
+        id, text: session.text, revision, draftRevision: draft?.draftRevision ?? null,
+        blockedByConflict: conflictRequiresReload || session.reconcileRequired
+      }));
+    } catch { /* the in-memory copy can still be downloaded */ }
+  }
+
+  function clearLocalDraft(id = session.page.id) {
+    if (demo || readOnly) return;
+    try { sessionStorage.removeItem(draftKey(id)); } catch { /* storage may be unavailable */ }
+  }
+
+  function restoreLocalDraft() {
+    const {id, revision, draft} = session.page;
+    const saved = readLocalDraft(id);
+    if (!saved) return;
+    if (saved.blockedByConflict || saved.revision !== revision || saved.draftRevision !== (draft?.draftRevision ?? null)) {
+      conflictCopy = saved.text;
+      conflictRequiresReload = true;
+      $('conflict').hidden = false;
+      notice('编辑框显示服务器版本。请下载未合并的本机副本，再载入最新版进行对照。', true);
+    } else if (saved.text !== session.text) {
+      session.text = saved.text;
+      $('editor').value = saved.text;
+      notice('已恢复此标签页中尚未提交的修改，请核对后保存。');
+    }
+  }
+
   function fail(error) {
+    if (/CONFLICT/.test(error.code || '') || error.status === 409) {
+      conflictRequiresReload = true;
+      saveLocalDraft();
+    }
     notice(session.mutationOutcomeUnknown
       ? '未能确认写入结果。输入仍保留；请先载入最新版核对，不要重复提交。'
       : (error.message || '操作未完成，输入仍保留。'), true);
+    if (session.reconcileRequired) saveLocalDraft();
     if (error.status === 409 || /CONFLICT/.test(error.code || '') || session.reconcileRequired) {
       $('conflict').hidden = false;
     }
+  }
+
+  function needsRevisionConfirmation() {
+    const relation = session.draftRelation;
+    return relation === 'stale' || (reviewWorkflow && relation === 'current'
+      && ['in-review', 'approved'].includes(session.page.draft.reviewStatus));
+  }
+
+  function reviewDescription(draft, relation) {
+    if (conflictRequiresReload) return '版本发生冲突，请先保留输入并查看最新版。';
+    if (!draft) return '先保存草稿，再提交审核。';
+    if (relation === 'stale') return '草稿基于旧正式版本。请由编辑者查看变化、保存新修订，再重新提交审核。';
+    if (session.dirty) return '当前修改尚未保存。保存新修订后再提交审核。';
+    if (relation === 'matching') return '草稿与正式内容相同，无需重复确认。';
+    const revision = String(draft.reviewRevision || '').slice(0, 8);
+    if (draft.reviewStatus === 'in-review') return `待审核修订 ${revision}；提交后修改草稿会使本次审核失效。`;
+    if (draft.reviewStatus === 'approved') {
+      if (draft.reviewRevision !== draft.draftRevision) return '批准记录不属于当前草稿，请保存新修订并重新提交审核。';
+      const next = session.reconcileRequired ? '请先载入最新版核对。'
+        : readOnly ? '当前为只读。' : '由编辑者确认后才会写入本机内容版本。';
+      return `修订 ${revision} 已由模拟审核员批准。${next}`;
+    }
+    if (draft.reviewStatus === 'returned') return `已退回修改：${draft.reviewReason || '请修订后重新提交。'}`;
+    return '草稿尚未提交审核。该状态流程仅用于本机体验，不代表真实人员身份。';
   }
 
   function update() {
@@ -566,29 +654,25 @@
     const dirty = session.dirty;
     const draft = p?.draft;
     const reviewStatus = draft?.reviewStatus || 'draft';
-    const sameAsPublished = p?.draft && p.draft.content === p.content;
-    let state = '当前为正式版本';
-    if (p?.draft && !sameAsPublished) state = '草稿已保存，尚未成为正式版本';
-    if (p?.draft && sameAsPublished) state = '草稿与正式内容相同';
-    if (p?.draft?.stale && !sameAsPublished) state = '草稿基于旧版本，请查看变化后重新保存';
+    const relation = session.draftRelation;
+    const staleDraft = relation === 'stale';
+    let state = demo ? '当前为演示版本' : '当前为本机正式版本';
+    if (relation === 'current') state = demo ? '演示草稿已保存，尚未确认' : '草稿已保存，尚未成为正式版本';
+    if (relation === 'matching') state = '草稿与正式内容相同';
     if (dirty) state = '有未保存修改';
+    if (staleDraft) state = `${dirty ? '有未保存修改；' : ''}草稿基于旧正式版本，请查看变化后保存新修订。`;
     if (readOnly) state = '只读服务 · 可以查看，不能保存';
+    if (conflictRequiresReload) state = '版本发生冲突，输入已保留。请先下载副本并查看最新版。';
     if (session.reconcileRequired) state = '已完成写入，待读取确认；暂不重复提交';
     if (session.mutationOutcomeUnknown) state = '写入结果未确认，请先载入最新版';
     if (operation) state = '正在处理…';
     $('state').textContent = p ? state : '载入内容后即可开始。';
-    const locked = operation || readOnly || session.reconcileRequired;
+    const locked = operation || readOnly || session.reconcileRequired || composing || conflictRequiresReload || autosaveState === 'saving';
     const canEdit = !reviewWorkflow || reviewRole === 'editor';
     $('review-simulation').hidden = !reviewWorkflow;
     $('review-role').value = reviewRole;
-    $('review-status').textContent = !draft ? '先保存草稿，再提交审核。'
-      : reviewStatus === 'in-review' && draft.stale ? '待审核草稿基于旧正式版本；编辑者需先比较并保存新修订。'
-        : reviewStatus === 'in-review' ? `待审核修订 ${String(draft.reviewRevision || '').slice(0, 8)}；提交后修改草稿会使本次审核失效。`
-          : reviewStatus === 'approved' && sameAsPublished && draft.baseRevision !== p.revision ? `已批准修订 ${String(draft.reviewRevision || '').slice(0, 8)} 已写入本地正式版本；网站未更新。`
-            : reviewStatus === 'approved' && sameAsPublished ? '批准的草稿与当前正式内容相同，无需重复写入。'
-              : reviewStatus === 'approved' ? `修订 ${String(draft.reviewRevision || '').slice(0, 8)} 已由模拟审核员批准，可确认写入本地正式版本。`
-                : reviewStatus === 'returned' ? `已退回修改：${draft.reviewReason || '请修订后重新提交。'}`
-                  : '草稿尚未提交审核。该状态流程仅用于本机体验，不代表真实人员身份。';
+    $('review-role').disabled = operation || autosaveState === 'saving' || composing || conflictRequiresReload || session.reconcileRequired;
+    $('review-status').textContent = reviewDescription(draft, relation);
     const eventLabels = { 'draft-saved': '保存新草稿', submitted: '提交审核', approved: '模拟批准', returned: '模拟退回' };
     const reviewEvents = Array.isArray(draft?.reviewEvents) ? draft.reviewEvents.slice(-8).reverse() : [];
     $('review-events').replaceChildren();
@@ -600,23 +684,33 @@
       $('review-events').append(item);
     }
     $('review-submit').hidden = !reviewWorkflow || reviewRole !== 'editor';
-    $('review-submit').disabled = !p || !draft && !dirty || draft?.stale || locked || reviewStatus === 'in-review' || reviewStatus === 'approved' || (reviewStatus === 'returned' && draft?.reviewRevision === draft?.draftRevision);
+    $('review-submit').disabled = !p || locked || !canEdit || staleDraft || (!dirty && relation !== 'current')
+      || reviewStatus === 'in-review' || reviewStatus === 'approved' || (reviewStatus === 'returned' && draft?.reviewRevision === draft?.draftRevision);
     // Visible while editing; hidden only when a revision is already awaiting review.
-    $('review-message-box').hidden = !reviewWorkflow || reviewRole !== 'editor' || reviewStatus === 'in-review';    const showMessage = reviewWorkflow && reviewRole === 'reviewer' && draft?.reviewMessage;
+    $('review-message-box').hidden = !reviewWorkflow || reviewRole !== 'editor' || reviewStatus === 'in-review';
+    const showMessage = reviewWorkflow && reviewRole === 'reviewer' && draft?.reviewMessage;
     $('review-message-view').hidden = !showMessage;
     if (showMessage) renderMarkdown($('review-message-view'), draft.reviewMessage);
-    const canDecide = reviewWorkflow && reviewRole === 'reviewer' && reviewStatus === 'in-review' && !draft?.stale;
+    const canDecide = reviewWorkflow && reviewRole === 'reviewer' && reviewStatus === 'in-review'
+      && relation === 'current' && draft.reviewRevision === draft.draftRevision && !session.reconcileRequired;
     $('review-approve').hidden = !canDecide;
     $('review-return').hidden = !canDecide;
-    $('review-approve').disabled = locked;
-    $('review-return').disabled = locked;
-    $('save').disabled = !p || locked || !canEdit || (!dirty && !(p?.draft?.stale && !sameAsPublished));
-    $('publish').disabled = !p?.draft || dirty || locked || sameAsPublished || !canEdit || (reviewWorkflow && reviewStatus !== 'approved');
-    $('publish').textContent = reviewWorkflow ? '确认本地正式版本…' : '确认正式版本…';
+    $('review-approve').disabled = locked || !canDecide;
+    $('review-return').disabled = locked || !canDecide;
+    $('save').disabled = !p || locked || !canEdit || (!dirty && !staleDraft);
+    $('save').textContent = staleDraft ? '保存新修订…' : '保存草稿';
+    $('publish').disabled = relation !== 'current' || dirty || locked || !canEdit
+      || (reviewWorkflow && (reviewStatus !== 'approved' || draft.reviewRevision !== draft.draftRevision));
+    $('publish').textContent = demo ? '确认演示版本…' : '确认本机正式版本…';
     $('editor').disabled = !p || operation || readOnly || !canEdit;
+    $('editor').readOnly = conflictRequiresReload || session.reconcileRequired;
+    $('conflict-help').textContent = conflictCopy !== null
+      ? '当前显示服务器版本。本机副本尚未合并，请先下载留存，再载入最新版。'
+      : '输入仍在编辑框中。先下载当前文字，再查看服务器最新版；比较后重新编辑和保存。';
+    $('download-local').textContent = conflictCopy !== null ? '下载本机副本' : '下载当前文字';
     $('counts').textContent = Array.from(session.text).length.toLocaleString() + ' 字';
-    $('history').disabled = !p || operation;
-    document.querySelectorAll('.page-button').forEach(b => b.disabled = operation);
+    $('history').disabled = !p || operation || autosaveState === 'saving';
+    document.querySelectorAll('.page-button').forEach(b => b.disabled = operation || autosaveState === 'saving');
     const hunks = p ? C.lineDiff(p.content, session.text) : [];
     const stats = C.diffStats(hunks);
     $('change-count').textContent = stats.added || stats.removed ? `+${stats.added} −${stats.removed}` : '';
@@ -625,9 +719,10 @@
     $('autosave-state').textContent = readOnly ? ''
       : autosaveState === 'pending' ? '自动保存待写入…'
         : autosaveState === 'saving' ? '正在自动保存…'
-          : autosaveState === 'saved' ? '已自动保存'
-            : autosaveState === 'error' ? '自动保存失败，请手动保存'
-              : '';
+          : autosaveState === 'paused' ? '不会自动覆盖原修订，请比较后手动保存。'
+            : autosaveState === 'saved' ? '已自动保存'
+              : autosaveState === 'error' ? (locked ? '自动保存未完成，请核对最新版' : '自动保存失败，请手动保存')
+                : '';
   }
 
   function buildInline(nodes, parent) {
@@ -721,7 +816,7 @@
       b.className = 'page-button';
       b.textContent = p.title;
       b.setAttribute('aria-current', session.page?.id === p.id ? 'page' : 'false');
-      b.disabled = operation;
+      b.disabled = operation || autosaveState === 'saving';
       b.onclick = () => select(p.id);
       $('pages').append(b);
     }
@@ -773,28 +868,41 @@
     action();
   });
   $('dialog').addEventListener('cancel', () => { dialogAction = null; });
+  $('dialog').addEventListener('close', () => {
+    if (session.dirty && !operation && !readOnly && !conflictRequiresReload) {
+      scheduleAutosave();
+      update();
+    }
+  });
 
-  async function load(id) {
+  async function load(id, {serverOnly = false, discard = false} = {}) {
     await run(async () => {
+      const previousId = session.page.id;
       if (await session.load(id)) {
+        clearTimeout(autosaveTimer);
+        if (discard || serverOnly) {
+          clearLocalDraft(previousId);
+        }
         $('title').textContent = pages.find(p => p.id === id)?.title || '正文';
         $('editor').value = session.text;
         $('conflict').hidden = true;
+        conflictRequiresReload = false;
+        conflictCopy = null;
         session.reconcileRequired = false;
         autosaveState = 'idle';
         notice('');
-        restoreLocalDraft();
+        if (!serverOnly) restoreLocalDraft();
         renderPages();
       }
     });
   }
 
   function select(id) {
-    if (operation || id === session.page?.id) return;
+    if (operation || autosaveState === 'saving' || id === session.page?.id) return;
     if (session.dirty) {
       showDialog('切换页面？',
         '当前文字尚未保存。返回并保存草稿，或确认放弃这次未保存的修改。',
-        '放弃修改并切换', () => load(id));
+        '放弃修改并切换', () => load(id, {discard: true}));
     } else {
       load(id);
     }
@@ -803,81 +911,71 @@
   $('search').addEventListener('input', renderPages);
   $('editor').addEventListener('input', () => {
     session.text = $('editor').value;
-    saveLocalDraft();
+    if (session.dirty || autosaveState === 'saving') saveLocalDraft();
+    else clearLocalDraft();
     scheduleAutosave();
     update();
   });
-  $('editor').addEventListener('compositionstart', () => { composing = true; });
-  $('editor').addEventListener('compositionend', () => { composing = false; scheduleAutosave(); });
-
-  function saveLocalDraft() {
-    if (!session.page) return;
-    try {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify({
-        id: session.page.id, text: session.text, at: new Date().toISOString()
-      }));
-    } catch { /* storage may be unavailable; server autosave is separate */ }
-  }
-
-  function clearLocalDraft() {
-    try { localStorage.removeItem(LOCAL_KEY); } catch { /* ignore */ }
-  }
-
-  function restoreLocalDraft() {
-    if (!session.page) return;
-    try {
-      const raw = localStorage.getItem(LOCAL_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      if (saved?.id === session.page.id && typeof saved.text === 'string' && saved.text !== session.text) {
-        notice(`检测到本地未提交的修改（${new Date(saved.at).toLocaleString()}）。已恢复到编辑框；如不需要请撤销。`);
-        session.text = saved.text;
-        $('editor').value = saved.text;
-      }
-    } catch { /* ignore malformed local data */ }
-  }
+  $('editor').addEventListener('compositionstart', () => { composing = true; update(); });
+  $('editor').addEventListener('compositionend', () => { composing = false; scheduleAutosave(); update(); });
 
   function scheduleAutosave() {
-    if (demo || readOnly || !session.page || session.reconcileRequired) return;
     clearTimeout(autosaveTimer);
+    if (autosaveState === 'saving') return; // completion checks for newer text
+    if (demo || readOnly || !session.page || session.reconcileRequired || conflictRequiresReload || (reviewWorkflow && reviewRole !== 'editor')) return;
+    if (!session.dirty || needsRevisionConfirmation()) {
+      autosaveState = session.dirty ? 'paused' : 'idle';
+      return;
+    }
     autosaveState = 'pending';
-    update();
     autosaveTimer = setTimeout(() => { autosave(); }, AUTOSAVE_DELAY_MS);
   }
 
   async function autosave() {
     autosaveTimer = null;
-    if (demo || readOnly || !session.page || session.reconcileRequired) return;
-    if (!session.dirty || composing || operation) { autosaveState = 'idle'; update(); return; }
+    if (demo || readOnly || !session.page || session.reconcileRequired || conflictRequiresReload || (reviewWorkflow && reviewRole !== 'editor')) return;
+    if (!session.dirty || composing || operation || needsRevisionConfirmation() || $('dialog').open) { autosaveState = 'idle'; update(); return; }
+    const page = session.page;
     autosaveState = 'saving';
     update();
     try {
-      await session.save();
-      clearLocalDraft();
-      autosaveState = 'saved';
+      if (!await session.save()) return;
+      $('conflict').hidden = true;
+      if (session.dirty) {
+        saveLocalDraft();
+        autosaveState = 'idle';
+        scheduleAutosave();
+      }
+      else {
+        clearLocalDraft();
+        autosaveState = 'saved';
+      }
     } catch (error) {
-      // Autosave must never show a destructive conflict dialog or overwrite input.
+      if (session.page !== page) return;
       autosaveState = 'error';
+      if (error.status === 409 || session.reconcileRequired) fail(error);
     }
     update();
   }
 
   async function save() {
-    const stale = session.page?.draft?.stale === true;
-    if ((!session.dirty && !stale) || !session.page || readOnly || session.reconcileRequired || composing) return;
-    revealDemoDisclosure();
+    if ($('save').disabled || composing) return;
+    const stale = session.draftRelation === 'stale';
+    clearTimeout(autosaveTimer);
+    autosaveTimer = null;
+    autosaveState = needsRevisionConfirmation() && session.dirty ? 'paused' : 'idle';
     const write = () => run(async () => {
       await session.save();
       $('conflict').hidden = true;
+      autosaveState = 'idle';
       notice(demo ? '示例草稿已保存到当前页面内，刷新即重置。'
         : '草稿已保存到本机内容服务，未成为正式版本，也未对外同步。');
       clearLocalDraft();
     });
-    const reviewInvalidated = reviewWorkflow && ['in-review', 'approved'].includes(session.page?.draft?.reviewStatus);
-    if (stale || reviewInvalidated) {
+    if (needsRevisionConfirmation()) {
       const title = stale ? '以当前正式版本重新保存草稿？' : '修改会使当前审核失效';
       const message = stale
-        ? '正式内容已在其他编辑中发生变化。请先查看变化，确认你的文字仍然适用。这次保存只更新草稿，不覆盖正式内容。'
+        ? '正式内容已变化。请先查看变化，确认保留的文字仍然适用。保存新修订不会覆盖正式内容。' + (reviewWorkflow ? '旧审核记录会保留，新修订需重新提交审核。' : '')
         : '保存会创建新的草稿修订，并撤回待审核或已批准状态。之后需要重新提交审核。';
       showDialog(title, message, stale ? '重新保存草稿' : '保存新修订', write);
     } else {
@@ -898,9 +996,9 @@
   });
 
   $('review-submit').onclick = () => {
-    if (!reviewWorkflow || reviewRole !== 'editor' || !session.page || operation || session.reconcileRequired || composing) return;
-    revealDemoDisclosure();
+    if (!reviewWorkflow || $('review-submit').disabled || composing) return;
     clearTimeout(autosaveTimer);
+    autosaveState = 'idle';
     run(async () => {
       // Persist the latest text first; otherwise a fresh edit would keep submit disabled.
       if (session.dirty) await session.save();
@@ -922,7 +1020,7 @@
   };
 
   $('review-approve').onclick = () => {
-    if (!reviewWorkflow || reviewRole !== 'reviewer' || !session.page?.draft || operation || session.reconcileRequired || composing) return;
+    if ($('review-approve').disabled || composing) return;
     showDialog('批准此草稿修订？',
       '本机流程演示会记录一个模拟审核决定。当前服务没有真实登录或角色权限，不能把此结果用于生产审核。',
       '模拟批准', () => run(async () => {
@@ -936,7 +1034,7 @@
   };
 
   $('review-return').onclick = () => {
-    if (!reviewWorkflow || reviewRole !== 'reviewer' || !session.page?.draft || operation || session.reconcileRequired || composing) return;
+    if ($('review-return').disabled || composing) return;
     const field = document.createElement('div');
     const label = document.createElement('label');
     label.htmlFor = 'review-return-reason';
@@ -985,15 +1083,14 @@
   }
 
   $('publish').onclick = () => {
-    if (readOnly || session.reconcileRequired || composing) return;
-    revealDemoDisclosure();
-    showDialog('确认成为正式版本？',
+    if ($('publish').disabled || composing) return;
+    showDialog(demo ? '确认更新演示版本？' : '确认成为本机正式版本？',
       demo ? '这只会更新演示内的正式内容，不会修改任何网站。'
         : '这会把已保存草稿写入服务器内容仓库的正式版本。本原型尚未连接网站构建和上线流程，也不会同步到公开托管平台。',
-      '确认正式版本', () => run(() => mutateThenRead(
+      demo ? '确认演示版本' : '确认本机正式版本', () => run(() => mutateThenRead(
         () => session.publish(),
         demo ? '演示内正式版本已更新，未修改官网。'
-          : '正式内容版本已保存；网站尚未更新，对外同步尚未执行。'
+          : '本机内容版本已保存；网站尚未更新，未对外同步。'
       )));
   };
 
@@ -1007,27 +1104,27 @@
   }
 
   function download() {
-    const blob = new Blob([session.text], {type: 'text/plain;charset=utf-8'});
+    const localText = conflictCopy ?? session.text;
+    const blob = new Blob([localText], {type: 'text/plain;charset=utf-8'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = '未保存的正文.txt';
+    a.download = conflictRequiresReload ? '冲突中的本机正文.txt' : '未保存的正文.txt';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   $('download-local').onclick = download;
   $('reload').onclick = () => showDialog('载入服务器最新版？',
-    '此操作会替换编辑框中的文字。请先下载当前文字留作对照；服务器上的草稿不会被本次读取覆盖。',
-    '载入最新版', () => load(session.page.id));
+    '此操作会替换编辑框中的文字并清除本机恢复副本。请先下载副本留作对照；服务器草稿不会被覆盖。',
+    '载入最新版', () => load(session.page.id, {serverOnly: true}));
 
   $('sync').onclick = () => run(async () => {
-    revealDemoDisclosure();
     const data = await adapter.action('syncStatus');
     showDialog('对外同步', data.state === 'disabled'
       ? '尚未启用。' + (data.reason || '')
       : '当前状态：' + data.state + '。此处不等同于官网已上线。');
   });
-  $('help').onclick = () => showDialog('先保存，再确认正式版本',
+  $('help').onclick = () => showDialog('先保存，再确认本机正式版本',
     '保存草稿不会公开内容。“查看变化”用 + / − 展示与正式内容的不同。“确认正式版本”只写入本机内容仓库，本原型不执行网站上线或对外同步。文字预览不执行页面代码。键盘可用 Ctrl / ⌘ + S 保存。'
       + ' 全局内容称谓规则：不得用面向学生/下级的称谓称呼教师、导师；涉及上级时可写“副院长”；已毕业且具有导师头衔者，不写“博士”头衔。'
       + (reviewWorkflow ? ' 本机审核演示中的角色切换没有真实身份认证或权限保护。' : ''));
@@ -1038,22 +1135,32 @@
       const contents = document.createElement('div');
       const note = document.createElement('p');
       const pre = document.createElement('pre');
-      note.textContent = '恢复会创建新的正式版本，不删除历史。不会上线或对外同步；已有草稿可能需要重新比较。';
+      const draft = session.page.draft;
+      const canRestore = !readOnly && !session.reconcileRequired && !conflictRequiresReload && !session.dirty
+        && result.content !== session.page.content
+        && (!reviewWorkflow || (reviewRole === 'editor' && session.draftRelation === 'matching'
+          && draft.reviewStatus === 'approved' && draft.reviewRevision === draft.draftRevision
+          && draft.baseRevision !== session.page.revision));
+      note.textContent = canRestore
+        ? '恢复会新增一个版本，不删除历史。不会上线或对外同步；已有草稿可能需要重新比较。'
+        : result.content === session.page.content ? '此版本与当前正文相同，无需恢复。'
+          : readOnly ? '只读模式只能查看历史。'
+            : conflictRequiresReload || session.reconcileRequired ? '请先核对服务器最新版。'
+              : session.dirty ? '请先保存当前修改，再恢复历史。'
+                : '仅编辑者可在已批准的修订确认为本机版本后恢复历史。';
       pre.className = 'historical-text';
       pre.textContent = result.content;
       contents.append(note, pre);
-      showDialog('历史内容预览', contents, readOnly || session.reconcileRequired ? null : '恢复为正式版本', () => {
-        if (session.dirty) {
-          notice('当前仍有未保存修改，请先保存或下载，再进行版本恢复。', true);
-          return;
-        }
+      showDialog('历史内容预览', contents, canRestore ? (demo ? '恢复演示版本' : '恢复为本机正式版本') : null, () => {
+        if (!canRestore || session.dirty) return;
         run(() => mutateThenRead(
           () => adapter.action('restore', {
             id,
             targetRevision: version.revision,
+            expectedDraftRevision: draft?.draftRevision ?? null,
             expectedRevision: session.page.revision
           }),
-          '已创建恢复版本；网站尚未更新，对外同步尚未执行。'
+          demo ? '已恢复演示内的正式内容，未修改官网。' : '已从历史恢复并创建本机内容版本；网站尚未更新，未对外同步。'
         ));
       });
     });
@@ -1107,6 +1214,7 @@
       await session.load(pages[0].id);
       $('title').textContent = pages[0].title;
       $('editor').value = session.text;
+      restoreLocalDraft();
       renderPages();
     } else {
       notice('当前没有允许编辑的页面。');

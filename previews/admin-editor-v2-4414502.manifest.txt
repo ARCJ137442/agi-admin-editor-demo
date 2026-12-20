@@ -1,0 +1,7 @@
+﻿source_commit=4414502e1913cfbd5d6a7cc48442434ca6b66e6f
+artifact=admin-editor-demo.html
+sha256=a07abcd05f0779eb4a31ef1a0590accae896ce0a2ae450af9e168e3bbb1b06c7
+kind=static-memory-only-preview
+server_persistence=false
+production_publish=false
+review=independent-codex-group/deepseek-flash
