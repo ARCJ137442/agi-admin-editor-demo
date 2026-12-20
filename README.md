@@ -5,7 +5,7 @@
 ## 当前候选
 
 - 源码：`exomind-team/agi-society-cn@4414502e1913cfbd5d6a7cc48442434ca6b66e6f`，分支 `feat/admin-editor-v2`。
-- 当前静态文件：[打开演示](admin-editor-demo.html)；[源码提交、SHA-256 与边界 manifest](previews/admin-editor-v2-eecd632.manifest.txt)。
+- 当前静态文件：[打开演示](admin-editor-demo.html)；[源码提交、SHA-256 与边界 manifest](previews/admin-editor-v2-4414502.manifest.txt)。
 - 不含服务器/API、真实账号或审核权限；刷新会重置页面内编辑状态，也不写入浏览器存储。
 - “保存”“审核”“确认版本”仅演示界面状态，不代表真实内容库写入、真实审核或官网发布。
 
